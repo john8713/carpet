@@ -38,18 +38,18 @@ export class Physics {
      dice: [{pts, normals}], zone: {x,z,w,h,y}, o: {from:{x,z}, vel:{x,z}, extra:[고정 물체]} */
   simulateDice(dice, zone, o = {}) {
     if (!this.ok) return null; const wall = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, z]) => ({ x: zone.x + x * (zone.w / 2 + 1), z: zone.z + z * (zone.h / 2 + 1), y: 20, hx: x ? 1 : 80, hy: 20, hz: z ? 1 : 80, r: .45 }));
-    for (let n = 0; n < 24; n++) {
+    for (let n = 0; n < 40; n++) {
       const w = mk(); statics(w, [...this.S, ...wall, ...(o.extra || [])]);
       const D = dice.map((d, i) => {
         const r = Math.random, vx = o.vel ? o.vel.x : (r() - .5) * 40, vz = o.vel ? o.vel.z : -60 - r() * 45, sp = o.from || { x: zone.x, z: zone.z + zone.h / 2 - 2 };
-        const b = w.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(sp.x + (i - (dice.length - 1) / 2) * 3.1, 7 + r() * 3, sp.z).setLinvel(vx + (r() - .5) * 16, -20 - r() * 30, vz + (r() - .5) * 16).setAngvel({ x: -16 - r() * 22, y: (r() - .5) * 26, z: (r() - .5) * 26 }).setAngularDamping(.9).setLinearDamping(.35).setCcdEnabled(true));
+        const b = w.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(sp.x + (i - (dice.length - 1) / 2) * Math.min(3.6, (zone.w - 3) / dice.length), 7 + r() * 3, sp.z).setLinvel(vx + (r() - .5) * 16, -20 - r() * 30, vz + (r() - .5) * 16).setAngvel({ x: -16 - r() * 22, y: (r() - .5) * 26, z: (r() - .5) * 26 }).setAngularDamping(.9).setLinearDamping(.35).setCcdEnabled(true));
         const u = [r(), r(), r()], a = Math.sqrt(1 - u[0]), c = Math.sqrt(u[0]); b.setRotation({ x: a * Math.sin(6.28 * u[1]), y: a * Math.cos(6.28 * u[1]), z: c * Math.sin(6.28 * u[2]), w: c * Math.cos(6.28 * u[2]) }, true);
         w.createCollider(R.ColliderDesc.convexHull(d.pts).setDensity(1).setFriction(.55).setRestitution(.3), b); return b;
       });
       const frames = [], hits = []; let pv = D.map(b => b.linvel()), still = 0;
       for (let k = 0; k < 560 && still < 20; k++) { w.step(); if (k % 2 === 0) frames.push(D.map(b => { const t = b.translation(), q = b.rotation(); return [t.x, t.y, t.z, q.x, q.y, q.z, q.w]; })); let mv = 0; D.forEach((b, i) => { const v = b.linvel(), a = b.angvel(), dy = v.y - pv[i].y; if (dy > 22) hits.push([k * STEP, Math.min(1, dy / 170)]); mv = Math.max(mv, Math.hypot(v.x, v.y, v.z) + Math.hypot(a.x, a.y, a.z)); pv[i] = v; }); still = mv < 1.4 ? still + 1 : 0; }
-      const flat = D.every((b, i) => { const q = b.rotation(); return dice[i].normals.some(v => 2 * (q.x * q.y + q.w * q.z) * v[0] + (1 - 2 * (q.x * q.x + q.z * q.z)) * v[1] + 2 * (q.y * q.z - q.w * q.x) * v[2] < -.985) && b.translation().y < zone.y + 1.9; });
-      const T = D.map(b => b.translation()); let apart = true; T.forEach((a, i) => T.forEach((c, j) => { if (j > i && Math.hypot(a.x - c.x, a.z - c.z) < 2.3) apart = false; })); w.free();
+      const flat = D.every((b, i) => { const q = b.rotation(); return dice[i].normals.some(v => 2 * (q.x * q.y + q.w * q.z) * v[0] + (1 - 2 * (q.x * q.x + q.z * q.z)) * v[1] + 2 * (q.y * q.z - q.w * q.x) * v[2] < -.985) && b.translation().y < zone.y + 2.3; });
+      const T = D.map(b => b.translation()); let apart = true; T.forEach((a, i) => T.forEach((c, j) => { if (j > i && Math.hypot(a.x - c.x, a.z - c.z) < 2.7) apart = false; })); w.free();
       if (still >= 20 && flat && apart) return { frames, hits, dt: STEP * 2 };
     }
     return null;
