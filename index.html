@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>마법의 양탄자</title>
+<meta name="description" content="천을 경매해 양탄자를 짜고 왕궁까지 경주하는 2~5인 보드게임을 3D 테이블에서 해 보세요.">
+<meta property="og:title" content="마법의 양탄자"><meta property="og:image" content="assets/tex/lid.webp">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#4d3b30">
+<link rel="icon" href="assets/tex/lid.webp">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="gl" aria-label="게임 테이블"></canvas>
+<div id="tags" aria-hidden="true"></div>
+<div id="hud" hidden>
+  <div id="prompt" role="status" aria-live="polite"><b id="p-main"></b><span id="p-sub"></span></div>
+  <span id="round"></span>
+  <nav id="tools" aria-label="보기 도구"></nav>
+  <aside id="guide" hidden></aside>
+  <div id="acts"></div>
+</div>
+<div id="peek" aria-hidden="true"></div>
+<div id="banner" aria-hidden="true"></div>
+<div id="toast" role="alert"></div>
+<main id="screen"></main>
+<aside id="log" aria-label="게임 기록" inert></aside>
+<div id="modal"></div>
+<div id="load"><div><h1>마법의 양탄자</h1><p id="load-t">상자를 여는 중입니다</p><div class="bar"><i id="load-b"></i></div></div></div>
+<script>if(location.protocol==='file:')document.getElementById('load-t').textContent='이 게임은 웹 주소로 열어야 합니다. GitHub에 올린 뒤 그 주소로 접속해 주세요.'</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
